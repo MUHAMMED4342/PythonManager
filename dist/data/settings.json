@@ -1,0 +1,40 @@
+{
+  "python_exe": "C:\\Users\\ibrahim\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+  "last_project_dir": "",
+  "env_root": "",
+  "environments": [],
+  "projects": [],
+  "profiles": {},
+  "last_build": {},
+  "saved_commands": [],
+  "exe_defaults": {
+    "onefile": true,
+    "windowed": false,
+    "upx": false,
+    "clean": true,
+    "output_dir": ""
+  },
+  "speech": {
+    "enabled": true,
+    "announce_results": true,
+    "announce_errors": true,
+    "announce_progress": true,
+    "progress_interval": 30
+  },
+  "history": {
+    "enabled": true,
+    "max_items": 200,
+    "keep_output": true
+  },
+  "cleanup": {
+    "unused_days": 60
+  },
+  "ui": {
+    "confirm_exit": true,
+    "last_page": 1,
+    "window": [
+      1100,
+      720
+    ]
+  }
+}
