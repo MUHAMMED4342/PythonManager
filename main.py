@@ -11,7 +11,7 @@ from interface.main_window import MainWindow
 
 
 def install_hooks(ctx):
-    log = data_dir() / "hata.log"
+    log = data_dir() / "error.log"
 
     def record(text):
         try:
@@ -20,7 +20,7 @@ def install_hooks(ctx):
         except OSError:
             pass
         try:
-            wx.CallAfter(ctx.speech.speak, "Beklenmeyen bir hata oluştu. Ayrıntılar hata.log dosyasında.")
+            wx.CallAfter(ctx.speech.speak, "An unexpected error occurred. Details are in the error.log file.")
         except Exception:
             pass
 

@@ -11,10 +11,10 @@ from .errors import explain
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
 STATUS_TEXT = {
-    "running": "Çalışıyor",
-    "done": "Tamamlandı",
-    "failed": "Başarısız",
-    "cancelled": "İptal edildi",
+    "running": "Running",
+    "done": "Completed",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
 }
 
 
@@ -74,7 +74,7 @@ def run_capture(args, cwd=None, timeout=60, env=None):
             creationflags=NO_WINDOW,
         )
     except subprocess.TimeoutExpired:
-        return Result(-2, "", "İşlem zaman aşımına uğradı.")
+        return Result(-2, "", "The operation timed out.")
     except (OSError, ValueError) as exc:
         return Result(-1, "", str(exc))
     return Result(completed.returncode, decode_bytes(completed.stdout), decode_bytes(completed.stderr))
@@ -153,9 +153,9 @@ class ProcessManager:
 
     def run(self, task, on_done, env):
         task.started = time.time()
-        task.add("info", "Komut: " + task.command_text)
+        task.add("info", "Command: " + task.command_text)
         if task.cwd:
-            task.add("info", "Çalışma klasörü: " + task.cwd)
+            task.add("info", "Working folder: " + task.cwd)
         self.notify("started", task)
         code = -1
         process = None
@@ -170,7 +170,7 @@ class ProcessManager:
                 creationflags=NO_WINDOW,
             )
         except (OSError, ValueError) as exc:
-            task.add("err", "İşlem başlatılamadı: %s" % exc)
+            task.add("err", "Could not start the process: %s" % exc)
         if process is not None:
             task.process = process
             readers = [
@@ -208,7 +208,7 @@ class ProcessManager:
             if task.explanation:
                 task.add("info", task.explanation)
         duration = task.ended - (task.started or task.ended)
-        task.add("info", "Bitti. Çıkış kodu: %s. Süre: %.1f saniye." % (code, duration))
+        task.add("info", "Finished. Exit code: %s. Duration: %.1f seconds." % (code, duration))
         task.status = status
         if task.record and self.history:
             self.history.add(task)

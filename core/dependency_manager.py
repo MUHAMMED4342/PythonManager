@@ -52,7 +52,7 @@ def load_graph(python):
     try:
         return json.loads(result.out.strip().splitlines()[-1])
     except (ValueError, IndexError):
-        raise DependencyError("Bağımlılık bilgisi okunamadı.")
+        raise DependencyError("Could not read dependency information.")
 
 
 def reverse_map(graph):
@@ -92,5 +92,5 @@ def dependents(graph, names):
 
 def pip_check(python):
     result = run_capture(pip_args(python, "check"), timeout=180)
-    text = result.text or "Sorun bulunamadı."
+    text = result.text or "No problems found."
     return result.ok, text

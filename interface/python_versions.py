@@ -10,18 +10,18 @@ from interface.dialogs import show_text
 
 
 class VersionsPage(BasePage):
-    title = "Python Sürümleri"
+    title = "Python Versions"
 
     def build(self):
         root = wx.BoxSizer(wx.VERTICAL)
         self.list = add_labeled_list(self, root)
         row = wx.WrapSizer(wx.HORIZONTAL)
-        make_button(self, "Etkin yorumlayıcı yap", self.activate, row)
-        make_button(self, "Ayrıntıları göster", self.details, row)
-        make_button(self, "Yeniden tara", lambda: self.refresh(True), row)
-        make_button(self, "Dosyadan ekle", self.add_manual, row)
-        make_button(self, "Python komut satırını aç", self.console, row)
-        make_button(self, "Kurulum klasörünü aç", self.open_folder, row)
+        make_button(self, "Set as active interpreter", self.activate, row)
+        make_button(self, "Show details", self.details, row)
+        make_button(self, "Rescan", lambda: self.refresh(True), row)
+        make_button(self, "Add from file", self.add_manual, row)
+        make_button(self, "Open Python command line", self.console, row)
+        make_button(self, "Open install folder", self.open_folder, row)
         root.Add(row, 0, wx.EXPAND)
         self.SetSizer(root)
         self.first_focus = self.list
@@ -35,7 +35,7 @@ class VersionsPage(BasePage):
 
     def refresh(self, announce=False):
         if announce:
-            self.say("Python yorumlayıcıları taranıyor.")
+            self.say("Scanning Python interpreters.")
         self.ctx.scan(done=lambda: self.fill(announce))
 
     def fill(self, announce=False):
@@ -44,20 +44,20 @@ class VersionsPage(BasePage):
         rows = []
         for item in self.items:
             if not item.available:
-                state = "Kullanılamıyor"
+                state = "Unavailable"
             elif item.path == current:
-                state = "Etkin"
+                state = "Active"
             else:
-                state = "Kullanılabilir"
-            rows.append((item.version or "?", item.bits, item.pip or "yok", item.kind if item.available else "", state, item.path))
+                state = "Available"
+            rows.append((item.version or "?", item.bits, item.pip or "none", item.kind if item.available else "", state, item.path))
         fill_list(self.list, rows)
         if announce:
-            self.say("%d yorumlayıcı bulundu." % len(self.items))
+            self.say("%d interpreters found." % len(self.items))
 
     def current(self):
         picked = selected_indexes(self.list)
         if not picked or picked[0] >= len(self.items):
-            show_info(self, "Önce listeden bir yorumlayıcı seçin.")
+            show_info(self, "Select an interpreter from the list first.")
             return None
         return self.items[picked[0]]
 
@@ -66,30 +66,30 @@ class VersionsPage(BasePage):
         if not item:
             return
         if not item.available:
-            show_error(self, "Bu yorumlayıcı kullanılamıyor: " + item.error)
+            show_error(self, "This interpreter is unavailable: " + item.error)
             return
         self.ctx.set_python(item.path)
         self.fill()
-        self.say("Etkin yorumlayıcı Python %s oldu." % item.version)
+        self.say("The active interpreter is now Python %s." % item.version)
 
     def details(self):
         item = self.current()
         if item:
-            show_text(self, "Yorumlayıcı ayrıntıları", item.details())
+            show_text(self, "Interpreter details", item.details())
 
     def add_manual(self):
-        path = open_file_dialog(self, "python.exe dosyasını seçin", "Python|python.exe;python3.exe|Tüm dosyalar|*.*")
+        path = open_file_dialog(self, "Choose the python.exe file", "Python|python.exe;python3.exe|All files|*.*")
         if path:
             run_bg(lambda: probe(path), self.added, self.fail)
 
     def added(self, info):
         if not info.available:
-            show_error(self, "Bu dosya çalıştırılamadı: " + info.error)
+            show_error(self, "This file could not be run: " + info.error)
             return
         if all(i.path != info.path for i in self.ctx.interpreters):
             self.ctx.interpreters.append(info)
         self.fill()
-        self.say("Yorumlayıcı eklendi.")
+        self.say("Interpreter added.")
 
     def console(self):
         item = self.current()
@@ -108,6 +108,6 @@ class VersionsPage(BasePage):
 def add_labeled_list(page, sizer):
     from interface.base import add_labeled
 
-    columns = [("Sürüm", 90), ("Mimari", 80), ("Pip", 80), ("Tür", 100), ("Durum", 110), ("Yol", 460)]
-    return add_labeled(page, sizer, "Kurulu Python yorumlayıcıları",
-                       lambda p: make_list(p, columns, "Kurulu Python yorumlayıcıları", multi=False), 1)
+    columns = [("Version", 90), ("Architecture", 80), ("Pip", 80), ("Type", 100), ("Status", 110), ("Path", 460)]
+    return add_labeled(page, sizer, "Installed Python interpreters",
+                       lambda p: make_list(p, columns, "Installed Python interpreters", multi=False), 1)

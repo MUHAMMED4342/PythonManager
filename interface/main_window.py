@@ -18,33 +18,33 @@ from interface.settings import SettingsPage
 from interface.tools import ToolsPage
 
 PAGES = [
-    ("Ana Sayfa", HomePage),
-    ("Paket Yöneticisi", PackagesPage),
-    ("EXE Oluşturucu", ExeBuilderPage),
-    ("Sanal Ortamlar", EnvironmentsPage),
-    ("Python Sürümleri", VersionsPage),
-    ("Python Araçları", ToolsPage),
-    ("Proje Yöneticisi", ProjectsPage),
-    ("Bağımlılık Analizi", DependenciesPage),
-    ("Temizlik", CleanupPage),
-    ("Komut Merkezi", ConsolePage),
-    ("İşlem Geçmişi", HistoryPage),
-    ("Ayarlar", SettingsPage),
+    ("Home", HomePage),
+    ("Package Manager", PackagesPage),
+    ("EXE Builder", ExeBuilderPage),
+    ("Virtual Environments", EnvironmentsPage),
+    ("Python Versions", VersionsPage),
+    ("Python Tools", ToolsPage),
+    ("Project Manager", ProjectsPage),
+    ("Dependency Analysis", DependenciesPage),
+    ("Cleanup", CleanupPage),
+    ("Command Center", ConsolePage),
+    ("Task History", HistoryPage),
+    ("Settings", SettingsPage),
 ]
 
 KEYS = ["Ctrl+1", "Ctrl+2", "Ctrl+3", "Ctrl+4", "Ctrl+5", "Ctrl+6", "Ctrl+7", "Ctrl+8", "Ctrl+9", "Ctrl+0",
         "Ctrl+Shift+1", "Ctrl+Shift+2"]
 
-SHORTCUTS = """Bölümler: Ctrl+1 ile Ctrl+9 arası ilk dokuz bölüm, Ctrl+0 Komut Merkezi, Ctrl+Shift+1 İşlem Geçmişi, Ctrl+Shift+2 Ayarlar.
-F6: bölüm listesi ile içerik arasında geçer.
-F5: sayfayı yeniler.
-Ctrl+Y: Python yorumlayıcısı seçer.
-Ctrl+Shift+C: çalışan son işlemi iptal eder.
-Ctrl+Q: programdan çıkar.
-Bölüm listesinde Enter: içeriğe geçer.
-Paket listesinde Enter: paket bilgisi, Delete: seçili paketleri kaldırır.
-Sekmeli alanlarda Ctrl+Sekme veya sol ve sağ ok tuşları sekme değiştirir.
-Listelerde Ctrl+A tümünü seçer."""
+SHORTCUTS = """Sections: Ctrl+1 through Ctrl+9 open the first nine sections, Ctrl+0 Command Center, Ctrl+Shift+1 Task History, Ctrl+Shift+2 Settings.
+F6: switches between the section list and the content.
+F5: refreshes the page.
+Ctrl+Y: chooses a Python interpreter.
+Ctrl+Shift+C: cancels the last running task.
+Ctrl+Q: exits the program.
+Enter in the section list: moves to the content.
+Enter in the package list: package information, Delete: removes the selected packages.
+In tabbed areas, Ctrl+Tab or the left and right arrow keys switch tabs.
+Ctrl+A in lists selects all."""
 
 
 class MainWindow(wx.Frame):
@@ -58,8 +58,8 @@ class MainWindow(wx.Frame):
         panel = wx.Panel(self)
         root = wx.BoxSizer(wx.HORIZONTAL)
         left = wx.BoxSizer(wx.VERTICAL)
-        left.Add(wx.StaticText(panel, label="Bölümler"), 0, wx.ALL, 4)
-        self.nav = wx.ListBox(panel, choices=[t for t, _ in PAGES], style=wx.LB_SINGLE, name="Bölümler")
+        left.Add(wx.StaticText(panel, label="Sections"), 0, wx.ALL, 4)
+        self.nav = wx.ListBox(panel, choices=[t for t, _ in PAGES], style=wx.LB_SINGLE, name="Sections")
         left.Add(self.nav, 1, wx.EXPAND | wx.ALL, 4)
         root.Add(left, 0, wx.EXPAND)
         self.content = wx.Panel(panel)
@@ -95,37 +95,37 @@ class MainWindow(wx.Frame):
     def build_menu(self):
         bar = wx.MenuBar()
         file_menu = wx.Menu()
-        quit_item = file_menu.Append(wx.ID_EXIT, "Çıkış\tCtrl+Q")
+        quit_item = file_menu.Append(wx.ID_EXIT, "Exit\tCtrl+Q")
         self.Bind(wx.EVT_MENU, lambda event: self.Close(), quit_item)
-        bar.Append(file_menu, "&Dosya")
+        bar.Append(file_menu, "&File")
         view = wx.Menu()
         for index, (title, _) in enumerate(PAGES):
             item = view.Append(wx.ID_ANY, "%s\t%s" % (title, KEYS[index]))
             self.Bind(wx.EVT_MENU, lambda event, n=index: self.goto(n), item)
         view.AppendSeparator()
-        refresh = view.Append(wx.ID_ANY, "Sayfayı yenile\tF5")
-        toggle = view.Append(wx.ID_ANY, "Bölüm listesi ile içerik arasında geç\tF6")
+        refresh = view.Append(wx.ID_ANY, "Refresh page\tF5")
+        toggle = view.Append(wx.ID_ANY, "Switch between section list and content\tF6")
         self.Bind(wx.EVT_MENU, lambda event: self.refresh_page(), refresh)
         self.Bind(wx.EVT_MENU, lambda event: self.toggle_focus(), toggle)
-        bar.Append(view, "&Görünüm")
+        bar.Append(view, "&View")
         python = wx.Menu()
-        choose = python.Append(wx.ID_ANY, "Yorumlayıcı seç\tCtrl+Y")
-        rescan = python.Append(wx.ID_ANY, "Yorumlayıcıları yeniden tara")
-        cancel = python.Append(wx.ID_ANY, "Son çalışan işlemi iptal et\tCtrl+Shift+C")
+        choose = python.Append(wx.ID_ANY, "Choose interpreter\tCtrl+Y")
+        rescan = python.Append(wx.ID_ANY, "Rescan interpreters")
+        cancel = python.Append(wx.ID_ANY, "Cancel last running task\tCtrl+Shift+C")
         self.Bind(wx.EVT_MENU, lambda event: self.choose_interpreter(), choose)
         self.Bind(wx.EVT_MENU, lambda event: self.rescan(), rescan)
         self.Bind(wx.EVT_MENU, lambda event: self.cancel_last(), cancel)
         bar.Append(python, "&Python")
         help_menu = wx.Menu()
-        keys = help_menu.Append(wx.ID_ANY, "Klavye kısayolları\tF1")
-        about = help_menu.Append(wx.ID_ANY, "Hakkında")
+        keys = help_menu.Append(wx.ID_ANY, "Keyboard shortcuts\tF1")
+        about = help_menu.Append(wx.ID_ANY, "About")
         self.Bind(wx.EVT_MENU, lambda event: self.show_shortcuts(), keys)
-        self.Bind(wx.EVT_MENU, lambda event: show_info(self, "Python Manager\nPython yönetim merkezi.", "Hakkında"), about)
-        bar.Append(help_menu, "&Yardım")
+        self.Bind(wx.EVT_MENU, lambda event: show_info(self, "Python Manager\nPython management center.", "About"), about)
+        bar.Append(help_menu, "&Help")
         self.SetMenuBar(bar)
 
     def show_shortcuts(self):
-        show_text(self, "Klavye kısayolları", SHORTCUTS)
+        show_text(self, "Keyboard shortcuts", SHORTCUTS)
 
     def show_page(self, index):
         if index < 0 or index == self.current:
@@ -170,19 +170,19 @@ class MainWindow(wx.Frame):
             if dialog.ShowModal() == wx.ID_OK and dialog.selected:
                 self.ctx.set_python(dialog.selected)
                 info = self.ctx.info_for(dialog.selected)
-                self.ctx.speech.speak("Etkin yorumlayıcı Python %s." % info.version if info else "Yorumlayıcı seçildi.")
+                self.ctx.speech.speak("Active interpreter: Python %s." % info.version if info else "Interpreter selected.")
                 return dialog.selected
         finally:
             dialog.Destroy()
         return ""
 
     def rescan(self):
-        self.ctx.speech.speak("Yorumlayıcılar taranıyor.")
-        self.ctx.scan(done=lambda: self.ctx.speech.speak("%d yorumlayıcı bulundu." % len(self.ctx.interpreters)))
+        self.ctx.speech.speak("Scanning interpreters.")
+        self.ctx.scan(done=lambda: self.ctx.speech.speak("%d interpreters found." % len(self.ctx.interpreters)))
 
     def after_scan(self):
         if not self.ctx.python_exe and not self.ctx.interpreters:
-            show_info(self, "Bilgisayarda Python bulunamadı. Python Sürümleri bölümünden python.exe dosyasını elle ekleyebilirsiniz.")
+            show_info(self, "Python was not found on this computer. You can add python.exe manually from the Python Versions section.")
         self.update_status()
 
     def on_python_changed(self, path):
@@ -194,32 +194,32 @@ class MainWindow(wx.Frame):
         if info:
             text = "Python %s" % info.version
         else:
-            text = python or "Yorumlayıcı seçilmedi"
+            text = python or "No interpreter selected"
         self.SetStatusText(text, 1)
 
     def cancel_last(self):
         running = self.ctx.manager.running_tasks()
         if running and self.ctx.manager.cancel(running[-1]):
             return
-        show_info(self, "İptal edilecek çalışan işlem yok.")
+        show_info(self, "There is no running task to cancel.")
 
     def on_task_event(self, event, task):
         if task.silent:
             return
         settings = self.ctx.settings
         if event == "started":
-            self.SetStatusText("%s başladı." % task.title, 0)
+            self.SetStatusText("%s started." % task.title, 0)
             if settings.get("speech.announce_progress", True):
-                self.ctx.speech.speak("%s başladı." % task.title)
+                self.ctx.speech.speak("%s started." % task.title)
             return
         if task.status == "done":
-            text = "%s tamamlandı." % task.title
+            text = "%s completed." % task.title
             speak = settings.get("speech.announce_results", True)
         elif task.status == "cancelled":
-            text = "%s iptal edildi." % task.title
+            text = "%s was cancelled." % task.title
             speak = settings.get("speech.announce_errors", True)
         else:
-            text = "%s başarısız oldu. Çıkış kodu %s." % (task.title, task.returncode)
+            text = "%s failed. Exit code %s." % (task.title, task.returncode)
             if task.explanation:
                 text += " " + task.explanation
             speak = settings.get("speech.announce_errors", True)
@@ -238,18 +238,18 @@ class MainWindow(wx.Frame):
                 continue
             if now - max(task.started, task.last_announce) >= interval:
                 task.last_announce = now
-                self.ctx.speech.speak("%s sürüyor, %d saniye geçti." % (task.title, now - task.started))
+                self.ctx.speech.speak("%s is in progress, %d seconds have passed." % (task.title, now - task.started))
 
     def on_close(self, event):
         running = self.ctx.manager.running_tasks()
         if running:
-            if not confirm(self, "%d işlem hâlâ çalışıyor. Çıkılırsa iptal edilecek. Çıkılsın mı?" % len(running), "Çıkış"):
+            if not confirm(self, "%d tasks are still running. They will be cancelled if you exit. Exit?" % len(running), "Exit"):
                 if event.CanVeto():
                     event.Veto()
                     return
             self.ctx.manager.cancel_all()
         elif self.ctx.settings.get("ui.confirm_exit", True) and event.CanVeto():
-            if not confirm(self, "Python Manager kapatılsın mı?", "Çıkış", True):
+            if not confirm(self, "Close Python Manager?", "Exit", True):
                 event.Veto()
                 return
         width, height = self.GetSize()

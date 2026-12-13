@@ -39,7 +39,7 @@ class Interpreter:
 
     @property
     def kind(self):
-        return "Sanal ortam" if self.is_venv else "Sistem"
+        return "Virtual environment" if self.is_venv else "System"
 
     @property
     def label(self):
@@ -47,17 +47,17 @@ class Interpreter:
 
     def details(self):
         lines = [
-            "Yol: " + self.path,
-            "Durum: " + ("Kullanılabilir" if self.available else "Kullanılamıyor. " + self.error),
+            "Path: " + self.path,
+            "Status: " + ("Available" if self.available else "Unavailable. " + self.error),
         ]
         if self.available:
             lines += [
-                "Sürüm: " + self.version,
-                "Uygulama: " + self.implementation,
-                "Mimari: %s (%s)" % (self.bits, self.machine),
-                "pip sürümü: " + (self.pip or "kurulu değil"),
-                "Tür: " + self.kind,
-                "Kurulum klasörü: " + self.prefix,
+                "Version: " + self.version,
+                "Implementation: " + self.implementation,
+                "Architecture: %s (%s)" % (self.bits, self.machine),
+                "pip version: " + (self.pip or "not installed"),
+                "Type: " + self.kind,
+                "Install folder: " + self.prefix,
             ]
         return "\n".join(lines)
 
@@ -71,12 +71,12 @@ def probe(path):
     result = run_capture([path, "-c", PROBE], timeout=40)
     if not result.ok:
         lines = [l for l in result.text.splitlines() if l.strip()]
-        info.error = lines[-1] if lines else "Çalıştırılamadı."
+        info.error = lines[-1] if lines else "Could not be run."
         return info
     try:
         data = json.loads(result.out.strip().splitlines()[-1])
     except (ValueError, IndexError):
-        info.error = "Beklenmeyen çıktı alındı."
+        info.error = "Unexpected output received."
         return info
     info.version = data.get("version", "")
     info.bits = data.get("bits", "")

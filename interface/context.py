@@ -57,7 +57,7 @@ class AppContext:
             best = best_interpreter(found)
             if best:
                 self.set_python(best.path)
-                self.speech.speak("Python yorumlayıcısı olarak Python %s seçildi." % best.version)
+                self.speech.speak("Python %s was selected as the Python interpreter." % best.version)
         if done:
             try:
                 done()

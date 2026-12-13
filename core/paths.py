@@ -13,7 +13,7 @@ def app_dir():
 def _writable(path):
     try:
         path.mkdir(parents=True, exist_ok=True)
-        probe = path / ".yazma_denemesi"
+        probe = path / ".write_test"
         probe.write_text("x", encoding="utf-8")
         probe.unlink()
         return True

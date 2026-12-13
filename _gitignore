@@ -1,0 +1,28 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# PyInstaller build outputs
+build/
+dist/
+*.spec.bak
+
+# Inno Setup installer outputs
+youtube_indirici_pro.setup/
+
+# Large binary and executable files (.exe, FFmpeg, etc.)
+*.exe
+*.dll
+*.pyd
+ffmpeg.exe
+ffprobe.exe
+
+# Application local work / settings / log files
+ayarlar.json
+gecmis.json
+islem_gunlugu.json
+indirilen_adresler.json
+kuyruk.json
+*.tmp
+*.zip

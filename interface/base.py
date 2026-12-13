@@ -14,9 +14,9 @@ def message_box(parent, text, title, style):
     dialog = wx.MessageDialog(parent, text, title, style)
     try:
         if style & wx.YES_NO:
-            dialog.SetYesNoLabels("Evet", "Hayır")
+            dialog.SetYesNoLabels("Yes", "No")
         else:
-            dialog.SetOKLabel("Tamam")
+            dialog.SetOKLabel("OK")
         return dialog.ShowModal()
     finally:
         dialog.Destroy()
@@ -26,11 +26,11 @@ def show_info(parent, text, title="Python Manager"):
     message_box(parent, text, title, wx.OK | wx.ICON_INFORMATION)
 
 
-def show_error(parent, text, title="Hata"):
+def show_error(parent, text, title="Error"):
     message_box(parent, text, title, wx.OK | wx.ICON_ERROR)
 
 
-def confirm(parent, text, title="Onay", default_yes=False):
+def confirm(parent, text, title="Confirm", default_yes=False):
     style = wx.YES_NO | wx.ICON_QUESTION | (wx.YES_DEFAULT if default_yes else wx.NO_DEFAULT)
     return message_box(parent, text, title, style) == wx.ID_YES
 
@@ -56,7 +56,7 @@ def ask_choice(parent, message, title, choices, selection=0):
         dialog.Destroy()
 
 
-def open_file_dialog(parent, title, wildcard="Tüm dosyalar|*.*", default_dir=""):
+def open_file_dialog(parent, title, wildcard="All files|*.*", default_dir=""):
     dialog = wx.FileDialog(parent, title, defaultDir=default_dir, wildcard=wildcard,
                            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
@@ -65,7 +65,7 @@ def open_file_dialog(parent, title, wildcard="Tüm dosyalar|*.*", default_dir=""
         dialog.Destroy()
 
 
-def save_file_dialog(parent, title, default_name, wildcard="Tüm dosyalar|*.*", default_dir=""):
+def save_file_dialog(parent, title, default_name, wildcard="All files|*.*", default_dir=""):
     dialog = wx.FileDialog(parent, title, defaultDir=default_dir, defaultFile=default_name,
                            wildcard=wildcard, style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT)
     try:
@@ -185,7 +185,7 @@ def select_all(control):
 
 
 class TaskOutput(wx.TextCtrl):
-    def __init__(self, parent, name="Çıktı"):
+    def __init__(self, parent, name="Output"):
         super().__init__(parent, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.HSCROLL, name=name)
         self.task = None
         self.index = 0

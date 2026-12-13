@@ -20,7 +20,7 @@ class EnvInfo:
 
 def env_root():
     value = settings.get("env_root", "")
-    return Path(value) if value else Path.home() / "PythonManagerOrtamlari"
+    return Path(value) if value else Path.home() / "PythonManagerEnvironments"
 
 
 def venv_python(path):
@@ -108,10 +108,10 @@ def _force(function, path, error):
 def delete_env(path):
     target = Path(path)
     if not is_venv(target):
-        raise OSError("Bu klasör bir sanal ortam değil.")
+        raise OSError("This folder is not a virtual environment.")
     resolved = target.resolve()
     if resolved == Path(resolved.anchor) or resolved == Path.home():
-        raise OSError("Bu klasör silinemez.")
+        raise OSError("This folder cannot be deleted.")
     if sys.version_info >= (3, 12):
         shutil.rmtree(target, onexc=lambda f, p, e: _force(f, p, e))
     else:

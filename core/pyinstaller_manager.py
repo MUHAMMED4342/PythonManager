@@ -67,24 +67,24 @@ def build_args(python, options):
     if options.spec_file:
         spec = Path(options.spec_file)
         if not spec.is_file() or spec.suffix.lower() != ".spec":
-            raise BuildError("Seçilen .spec dosyası bulunamadı.")
+            raise BuildError("The selected .spec file was not found.")
         args.append(str(spec))
         return args
     script = Path(options.script)
     if not options.script or not script.is_file():
-        raise BuildError("Derlenecek Python dosyasını seçin.")
+        raise BuildError("Select the Python file to build.")
     args.append("--onefile" if options.onefile else "--onedir")
     args.append("--windowed" if options.windowed else "--console")
     args += ["--name", options.name.strip() or script.stem]
     if options.icon:
         if not Path(options.icon).is_file():
-            raise BuildError("İkon dosyası bulunamadı.")
+            raise BuildError("Icon file not found.")
         args += ["--icon", options.icon]
     for entry in options.add_data:
         source, _, target = entry.partition(";")
         source_path = Path(source.strip())
         if not source_path.exists():
-            raise BuildError("Eklenecek dosya veya klasör bulunamadı: %s" % source)
+            raise BuildError("File or folder to add was not found: %s" % source)
         target = target.strip() or (source_path.name if source_path.is_dir() else ".")
         args += ["--add-data", "%s;%s" % (source_path, target)]
     for module in options.hidden_imports:
@@ -114,10 +114,10 @@ def output_path(options):
 def remove_dir(path):
     target = Path(path)
     if not target.is_dir():
-        raise BuildError("Klasör bulunamadı.")
+        raise BuildError("Folder not found.")
     resolved = target.resolve()
     if resolved == Path(resolved.anchor) or resolved == Path.home():
-        raise BuildError("Bu klasör silinemez.")
+        raise BuildError("This folder cannot be deleted.")
     shutil.rmtree(target, ignore_errors=False)
     return True
 

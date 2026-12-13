@@ -12,7 +12,7 @@ from interface.dialogs import show_text
 
 
 class PackagesPage(BasePage):
-    title = "Paket Yöneticisi"
+    title = "Package Manager"
 
     def build(self):
         self.packages = []
@@ -20,28 +20,28 @@ class PackagesPage(BasePage):
         self.outdated = {}
         self.timer = None
         root = wx.BoxSizer(wx.VERTICAL)
-        self.filter = add_labeled(self, root, "Kurulu paketlerde ara", lambda p: wx.TextCtrl(p))
+        self.filter = add_labeled(self, root, "Search installed packages", lambda p: wx.TextCtrl(p))
         self.filter.Bind(wx.EVT_TEXT, lambda event: self.apply_filter(True))
-        self.list = add_labeled(self, root, "Kurulu paketler",
-                                lambda p: make_list(p, [("Paket", 280), ("Sürüm", 120), ("Güncel sürüm", 140)], "Kurulu paketler"), 3)
+        self.list = add_labeled(self, root, "Installed packages",
+                                lambda p: make_list(p, [("Package", 280), ("Version", 120), ("Latest version", 140)], "Installed packages"), 3)
         self.list.Bind(wx.EVT_KEY_DOWN, self.on_list_key)
-        self.specs = add_labeled(self, root, "Kurulacak paketler. Boşlukla ayırın, sürüm için ad==1.2.3 yazın",
+        self.specs = add_labeled(self, root, "Packages to install. Separate with spaces, use name==1.2.3 for a version",
                                  lambda p: wx.TextCtrl(p))
         row = wx.WrapSizer(wx.HORIZONTAL)
-        make_button(self, "Kur", self.install, row)
-        make_button(self, "Seçilileri kaldır", self.uninstall, row)
-        make_button(self, "Seçilileri güncelle", self.upgrade, row)
-        make_button(self, "Sürüme düşür", self.downgrade, row)
-        make_button(self, "Paket bilgisi", self.details, row)
-        make_button(self, "Listeyi yenile", lambda: self.refresh(True), row)
-        make_button(self, "Güncel sürümleri denetle", self.check_updates, row)
-        make_button(self, "PyPI'de ara", self.pypi_search, row)
-        make_button(self, "requirements.txt oluştur", self.export_requirements, row)
-        make_button(self, "requirements.txt içe aktar", self.import_requirements, row)
-        make_button(self, "Pip'i güncelle", self.upgrade_pip, row)
-        make_button(self, "Pip önbelleğini temizle", self.purge_cache, row)
+        make_button(self, "Install", self.install, row)
+        make_button(self, "Remove selected", self.uninstall, row)
+        make_button(self, "Upgrade selected", self.upgrade, row)
+        make_button(self, "Downgrade", self.downgrade, row)
+        make_button(self, "Package info", self.details, row)
+        make_button(self, "Refresh list", lambda: self.refresh(True), row)
+        make_button(self, "Check for updates", self.check_updates, row)
+        make_button(self, "Search PyPI", self.pypi_search, row)
+        make_button(self, "Create requirements.txt", self.export_requirements, row)
+        make_button(self, "Import requirements.txt", self.import_requirements, row)
+        make_button(self, "Upgrade pip", self.upgrade_pip, row)
+        make_button(self, "Clear pip cache", self.purge_cache, row)
         root.Add(row, 0, wx.EXPAND)
-        self.output = add_labeled(self, root, "Son işlem çıktısı", lambda p: TaskOutput(p, "Son işlem çıktısı"), 2)
+        self.output = add_labeled(self, root, "Last task output", lambda p: TaskOutput(p, "Last task output"), 2)
         self.SetSizer(root)
         self.first_focus = self.filter
 
@@ -58,7 +58,7 @@ class PackagesPage(BasePage):
         self.packages = data
         self.apply_filter()
         if announce:
-            self.say("%d paket listelendi." % len(data))
+            self.say("%d packages listed." % len(data))
 
     def apply_filter(self, announce=False):
         needle = self.filter.GetValue().strip().lower()
@@ -71,7 +71,7 @@ class PackagesPage(BasePage):
 
     def announce_count(self):
         try:
-            self.say("%d paket bulundu." % len(self.view))
+            self.say("%d packages found." % len(self.view))
         except RuntimeError:
             pass
 
@@ -110,10 +110,10 @@ class PackagesPage(BasePage):
             show_error(self, str(exc))
             return
         if not specs:
-            show_info(self, "Kurulacak paket adlarını yazın.")
+            show_info(self, "Enter the names of the packages to install.")
             self.specs.SetFocus()
             return
-        self.run_task("Paket kur: " + " ".join(specs), pm.install_args(python, specs),
+        self.run_task("Install package: " + " ".join(specs), pm.install_args(python, specs),
                       explain="pip", after=self.after_change, output=self.output)
 
     def uninstall(self):
@@ -122,7 +122,7 @@ class PackagesPage(BasePage):
             return
         names = self.target_names()
         if not names:
-            show_info(self, "Kaldırılacak paketleri listeden seçin.")
+            show_info(self, "Select the packages to remove from the list.")
             return
         uninstall_flow(self, python, names, self.after_change, self.output)
 
@@ -132,9 +132,9 @@ class PackagesPage(BasePage):
             return
         names = self.target_names()
         if not names:
-            show_info(self, "Güncellenecek paketleri listeden seçin.")
+            show_info(self, "Select the packages to upgrade from the list.")
             return
-        self.run_task("Paket güncelle: " + " ".join(names), pm.install_args(python, names, upgrade=True),
+        self.run_task("Upgrade package: " + " ".join(names), pm.install_args(python, names, upgrade=True),
                       explain="pip", after=self.after_change, output=self.output)
 
     def downgrade(self):
@@ -143,7 +143,7 @@ class PackagesPage(BasePage):
         if not python:
             return
         if len(names) != 1:
-            show_info(self, "Sürümü düşürülecek tek bir paket seçin.")
+            show_info(self, "Select a single package to downgrade.")
             return
         name = names[0]
         run_bg(lambda: pm.pypi_lookup(name), lambda info: self.pick_version(python, name, info),
@@ -153,14 +153,14 @@ class PackagesPage(BasePage):
         version = ""
         if info and info["versions"]:
             versions = info["versions"][:80]
-            index = ask_choice(self, "%s paketi için sürüm seçin" % name, "Sürüme düşür", versions)
+            index = ask_choice(self, "Choose a version for package %s" % name, "Downgrade", versions)
             if index >= 0:
                 version = versions[index]
         else:
-            version = ask_text(self, "PyPI'ye ulaşılamadı. Kurulacak sürümü yazın:", "Sürüme düşür")
+            version = ask_text(self, "Could not reach PyPI. Enter the version to install:", "Downgrade")
         if not version:
             return
-        self.run_task("Sürüm değiştir: %s==%s" % (name, version), pm.install_args(python, ["%s==%s" % (name, version)]),
+        self.run_task("Change version: %s==%s" % (name, version), pm.install_args(python, ["%s==%s" % (name, version)]),
                       explain="pip", after=self.after_change, output=self.output)
 
     def details(self):
@@ -169,7 +169,7 @@ class PackagesPage(BasePage):
         if not python:
             return
         if len(names) != 1:
-            show_info(self, "Bilgisi görüntülenecek tek bir paket seçin.")
+            show_info(self, "Select a single package to view its information.")
             return
         name = names[0]
 
@@ -180,45 +180,65 @@ class PackagesPage(BasePage):
                 node = graph.get(pm.normalize(name))
                 if node:
                     users = [n["name"] for n in graph.values() if pm.normalize(name) in n["requires"]]
-                    text += "\n\nGerektirdikleri: " + (", ".join(node["requires"]) or "yok")
-                    text += "\nBu paketi gerektirenler: " + (", ".join(sorted(users)) or "yok")
+                    text += "\n\nRequires: " + (", ".join(node["requires"]) or "none")
+                    text += "\nRequired by: " + (", ".join(sorted(users)) or "none")
             except DependencyError:
                 pass
             return text
 
-        run_bg(collect, lambda text: show_text(self, "Paket bilgisi: " + name, text), self.fail)
+        run_bg(collect, lambda text: show_text(self, "Package info: " + name, text), self.fail)
 
     def check_updates(self):
         python = self.python()
         if not python:
             return
-        self.say("Güncel sürümler denetleniyor.")
+        self.say("Checking for updates.")
         run_bg(lambda: pm.list_outdated(python), self.updates_ready, self.fail)
 
     def updates_ready(self, data):
         self.outdated = data
         self.apply_filter()
-        self.say("%d paket için güncelleme var." % len(data) if data else "Tüm paketler güncel.")
+        if not data:
+            self.say("All packages are up to date.")
+            return
+        installed = {pm.normalize(n): (n, v) for n, v in self.packages}
+        names = []
+        lines = []
+        for key, latest in sorted(data.items()):
+            name, current = installed.get(key, (key, "?"))
+            names.append(name)
+            lines.append("%s: %s -> %s" % (name, current, latest))
+        self.say("Updates are available for %d packages." % len(data))
+        message = "Updates are available for %d packages:\n%s\n\nUpgrade them now?" % (len(data), "\n".join(lines))
+        if not confirm(self, message, "Updates", True):
+            return
+        python = self.python()
+        if not python:
+            return
+        for key in data:
+            self.outdated.pop(key, None)
+        self.run_task("Upgrade package: " + " ".join(names), pm.install_args(python, names, upgrade=True),
+                      explain="pip", after=self.after_change, output=self.output)
 
     def pypi_search(self):
-        name = ask_text(self, "PyPI'de aranacak paketin tam adı:", "PyPI'de ara", self.filter.GetValue().strip())
+        name = ask_text(self, "Exact name of the package to search for on PyPI:", "Search PyPI", self.filter.GetValue().strip())
         if not name:
             return
-        self.say("PyPI'de aranıyor.")
+        self.say("Searching PyPI.")
         run_bg(lambda: pm.pypi_lookup(name), lambda info: self.pypi_result(name, info), self.fail)
 
     def pypi_result(self, name, info):
         if info is None:
-            show_info(self, "PyPI'de '%s' adlı paket bulunamadı. Arama tam ad ile yapılır." % name)
+            show_info(self, "No package named '%s' was found on PyPI. Search works by exact name only." % name)
             return
         lines = [
-            "Paket: " + info["name"],
-            "Son sürüm: " + info["version"],
-            "Özet: " + info["summary"],
-            "Gerekli Python: " + (info["requires_python"] or "belirtilmemiş"),
-            "Adres: " + info["home"],
+            "Package: " + info["name"],
+            "Latest release: " + info["version"],
+            "Summary: " + info["summary"],
+            "Required Python: " + (info["requires_python"] or "not specified"),
+            "URL: " + info["home"],
             "",
-            "Son sürümler: " + ", ".join(info["versions"][:25]),
+            "Recent versions: " + ", ".join(info["versions"][:25]),
         ]
         self.specs.SetValue(info["name"])
         show_text(self, "PyPI: " + info["name"], "\n".join(lines))
@@ -227,31 +247,31 @@ class PackagesPage(BasePage):
         python = self.python()
         if not python:
             return
-        target = save_file_dialog(self, "requirements.txt kaydet", "requirements.txt", "Metin dosyası|*.txt",
+        target = save_file_dialog(self, "Save requirements.txt", "requirements.txt", "Text file|*.txt",
                                   self.ctx.settings.get("last_project_dir", ""))
         if not target:
             return
         run_bg(lambda: pm.write_requirements(python, target),
-               lambda count: self.say("%d paket requirements dosyasına yazıldı." % count), self.fail)
+               lambda count: self.say("%d packages were written to the requirements file." % count), self.fail)
 
     def import_requirements(self):
         python = self.python()
         if not python:
             return
-        source = open_file_dialog(self, "requirements.txt seç", "Metin dosyası|*.txt|Tüm dosyalar|*.*",
+        source = open_file_dialog(self, "Choose requirements.txt", "Text file|*.txt|All files|*.*",
                                   self.ctx.settings.get("last_project_dir", ""))
         if not source:
             return
-        self.run_task("Gereksinimleri kur: " + re.sub(r".*[\\/]", "", source), pm.requirements_args(python, source),
+        self.run_task("Install requirements: " + re.sub(r".*[\\/]", "", source), pm.requirements_args(python, source),
                       explain="pip", after=self.after_change, output=self.output)
 
     def upgrade_pip(self):
         python = self.python()
         if python:
-            self.run_task("Pip güncelle", pm.upgrade_pip_args(python), explain="pip",
+            self.run_task("Upgrade pip", pm.upgrade_pip_args(python), explain="pip",
                           after=self.after_change, output=self.output)
 
     def purge_cache(self):
         python = self.python()
-        if python and confirm(self, "Pip önbelleği temizlensin mi?", "Önbellek"):
-            self.run_task("Pip önbelleğini temizle", pm.cache_purge_args(python), explain="pip", output=self.output)
+        if python and confirm(self, "Clear the pip cache?", "Cache"):
+            self.run_task("Clear pip cache", pm.cache_purge_args(python), explain="pip", output=self.output)

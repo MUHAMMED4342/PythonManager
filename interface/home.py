@@ -7,15 +7,15 @@ from interface.base import BasePage, add_labeled, make_button, readonly_text, ru
 
 
 class HomePage(BasePage):
-    title = "Ana Sayfa"
+    title = "Home"
 
     def build(self):
         root = wx.BoxSizer(wx.VERTICAL)
-        self.summary = add_labeled(self, root, "Genel durum", readonly_text, 1)
+        self.summary = add_labeled(self, root, "Overall status", readonly_text, 1)
         row = wx.WrapSizer(wx.HORIZONTAL)
-        make_button(self, "Python yorumlayıcısı seç", self.choose, row)
-        make_button(self, "Durumu yenile", self.refresh, row)
-        make_button(self, "Klavye kısayollarını göster", self.shortcuts, row)
+        make_button(self, "Choose Python interpreter", self.choose, row)
+        make_button(self, "Refresh status", self.refresh, row)
+        make_button(self, "Show keyboard shortcuts", self.shortcuts, row)
         root.Add(row, 0, wx.EXPAND)
         self.SetSizer(root)
         self.first_focus = self.summary
@@ -44,22 +44,22 @@ class HomePage(BasePage):
         python = self.ctx.python_exe
         lines = []
         if not python:
-            lines.append("Python yorumlayıcısı seçilmedi. Ctrl+Y ile seçin.")
+            lines.append("No Python interpreter is selected. Choose one with Ctrl+Y.")
         elif info is not None:
-            lines.append("Etkin yorumlayıcı: " + python)
+            lines.append("Active interpreter: " + python)
             if info.available:
-                lines.append("Python sürümü: %s, %s" % (info.version, info.bits))
-                lines.append("pip sürümü: " + (info.pip or "kurulu değil"))
-                lines.append("Tür: " + info.kind)
+                lines.append("Python version: %s, %s" % (info.version, info.bits))
+                lines.append("pip version: " + (info.pip or "not installed"))
+                lines.append("Type: " + info.kind)
             else:
-                lines.append("Yorumlayıcı çalıştırılamadı: " + info.error)
+                lines.append("The interpreter could not be run: " + info.error)
         tasks = self.ctx.manager.tasks
-        lines.append("Kayıtlı proje sayısı: %d" % len(list_projects()))
-        lines.append("Sanal ortam sayısı: %d" % len(envs.list_envs()))
-        lines.append("Çalışan işlem sayısı: %d" % len(self.ctx.manager.running_tasks()))
+        lines.append("Saved projects: %d" % len(list_projects()))
+        lines.append("Virtual environments: %d" % len(envs.list_envs()))
+        lines.append("Running tasks: %d" % len(self.ctx.manager.running_tasks()))
         if tasks:
             last = tasks[-1]
-            lines.append("Son işlem: %s, %s" % (last.title, last.status))
-        lines.append("Ekran okuyucu konuşması: " + ("kullanılabilir" if self.ctx.speech.available else "kullanılamıyor"))
+            lines.append("Last task: %s, %s" % (last.title, last.status))
+        lines.append("Screen reader speech: " + ("available" if self.ctx.speech.available else "unavailable"))
         self.summary.SetValue("\n".join(lines))
         self.summary.SetInsertionPoint(0)

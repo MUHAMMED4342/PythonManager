@@ -14,22 +14,22 @@ from interface.dialogs import show_text
 
 
 class ExeBuilderPage(BasePage):
-    title = "EXE Oluşturucu"
+    title = "EXE Builder"
 
     def build(self):
         self.current = None
         root = wx.BoxSizer(wx.VERTICAL)
         actions = wx.BoxSizer(wx.HORIZONTAL)
-        make_button(self, "Derle", self.start_build, actions)
-        make_button(self, "Derlemeyi iptal et", self.cancel_build, actions)
-        make_button(self, "Derleme komutunu göster", self.show_command, actions)
-        self.book = wx.Notebook(self, name="Derleme ayarları")
+        make_button(self, "Build", self.start_build, actions)
+        make_button(self, "Cancel build", self.cancel_build, actions)
+        make_button(self, "Show build command", self.show_command, actions)
+        self.book = wx.Notebook(self, name="Build settings")
         self.build_basic()
         self.build_advanced()
         self.build_tools()
         root.Add(self.book, 3, wx.EXPAND | wx.ALL, 4)
         root.Add(actions, 0, wx.EXPAND)
-        self.output = add_labeled(self, root, "Canlı derleme çıktısı", lambda p: TaskOutput(p, "Canlı derleme çıktısı"), 2)
+        self.output = add_labeled(self, root, "Live build output", lambda p: TaskOutput(p, "Live build output"), 2)
         self.SetSizer(root)
         self.first_focus = self.book
 
@@ -41,43 +41,43 @@ class ExeBuilderPage(BasePage):
         return panel, sizer
 
     def build_basic(self):
-        panel, sizer = self.make_tab("Temel ayarlar")
-        self.script = add_path_row(panel, sizer, "Python dosyası", "Python dosyasını seç", self.pick_script)
-        self.name = add_labeled(panel, sizer, "Program adı", lambda p: wx.TextCtrl(p))
-        self.icon = add_path_row(panel, sizer, "İkon dosyası (.ico)", "İkon dosyasını seç", self.pick_icon)
-        self.dist = add_path_row(panel, sizer, "Çıktı klasörü", "Çıktı klasörünü seç", self.pick_dist)
-        self.cwd = add_path_row(panel, sizer, "Çalışma klasörü", "Çalışma klasörünü seç", self.pick_cwd)
-        self.onefile = make_check(panel, "Tek dosya EXE oluştur", sizer, True)
-        self.windowed = make_check(panel, "Konsol penceresini gizle", sizer)
+        panel, sizer = self.make_tab("Basic settings")
+        self.script = add_path_row(panel, sizer, "Python file", "Choose Python file", self.pick_script)
+        self.name = add_labeled(panel, sizer, "Program name", lambda p: wx.TextCtrl(p))
+        self.icon = add_path_row(panel, sizer, "Icon file (.ico)", "Choose icon file", self.pick_icon)
+        self.dist = add_path_row(panel, sizer, "Output folder", "Choose output folder", self.pick_dist)
+        self.cwd = add_path_row(panel, sizer, "Working folder", "Choose working folder", self.pick_cwd)
+        self.onefile = make_check(panel, "Create single-file EXE", sizer, True)
+        self.windowed = make_check(panel, "Hide console window", sizer)
 
     def build_advanced(self):
-        panel, sizer = self.make_tab("Gelişmiş ayarlar")
-        self.data = add_labeled(panel, sizer, "Ek dosya ve klasörler. Her satıra kaynak;hedef yazın",
+        panel, sizer = self.make_tab("Advanced settings")
+        self.data = add_labeled(panel, sizer, "Additional files and folders. Enter source;target on each line",
                                 lambda p: wx.TextCtrl(p, style=wx.TE_MULTILINE), 1)
         row = wx.BoxSizer(wx.HORIZONTAL)
-        make_button(panel, "Ek dosya ekle", self.add_file, row)
-        make_button(panel, "Ek klasör ekle", self.add_folder, row)
+        make_button(panel, "Add extra file", self.add_file, row)
+        make_button(panel, "Add extra folder", self.add_folder, row)
         sizer.Add(row, 0)
-        self.hidden = add_labeled(panel, sizer, "Hidden import modülleri. Virgülle ayırın", lambda p: wx.TextCtrl(p))
-        self.extra = add_labeled(panel, sizer, "Ek PyInstaller seçenekleri", lambda p: wx.TextCtrl(p))
-        self.spec = add_path_row(panel, sizer, ".spec dosyası. Seçilirse diğer ayarlar kullanılmaz",
-                                 ".spec dosyasını seç", self.pick_spec)
-        self.upx = make_check(panel, "UPX ile sıkıştır", sizer)
-        self.upx_dir = add_path_row(panel, sizer, "UPX klasörü", "UPX klasörünü seç", self.pick_upx)
-        self.clean = make_check(panel, "Derlemeden önce önbelleği temizle", sizer, True)
+        self.hidden = add_labeled(panel, sizer, "Hidden import modules. Separate with commas", lambda p: wx.TextCtrl(p))
+        self.extra = add_labeled(panel, sizer, "Additional PyInstaller options", lambda p: wx.TextCtrl(p))
+        self.spec = add_path_row(panel, sizer, ".spec file. If selected, the other settings are not used",
+                                 "Choose .spec file", self.pick_spec)
+        self.upx = make_check(panel, "Compress with UPX", sizer)
+        self.upx_dir = add_path_row(panel, sizer, "UPX folder", "Choose UPX folder", self.pick_upx)
+        self.clean = make_check(panel, "Clear cache before building", sizer, True)
 
     def build_tools(self):
-        panel, sizer = self.make_tab("Profiller ve araçlar")
-        self.profiles = add_labeled(panel, sizer, "Kayıtlı derleme profilleri", lambda p: wx.Choice(p))
+        panel, sizer = self.make_tab("Profiles and tools")
+        self.profiles = add_labeled(panel, sizer, "Saved build profiles", lambda p: wx.Choice(p))
         row = wx.WrapSizer(wx.HORIZONTAL)
-        make_button(panel, "Profili yükle", self.load_profile, row)
-        make_button(panel, "Profili kaydet", self.save_profile, row)
-        make_button(panel, "Profili sil", self.delete_profile, row)
-        make_button(panel, "PyInstaller kur", lambda: self.install_pyinstaller(False), row)
-        make_button(panel, "PyInstaller güncelle", lambda: self.install_pyinstaller(True), row)
-        make_button(panel, "Build klasörünü temizle", lambda: self.clean_folder("build"), row)
-        make_button(panel, "Dist klasörünü temizle", lambda: self.clean_folder("dist"), row)
-        make_button(panel, "Çıktı klasörünü aç", self.open_output, row)
+        make_button(panel, "Load profile", self.load_profile, row)
+        make_button(panel, "Save profile", self.save_profile, row)
+        make_button(panel, "Delete profile", self.delete_profile, row)
+        make_button(panel, "Install PyInstaller", lambda: self.install_pyinstaller(False), row)
+        make_button(panel, "Update PyInstaller", lambda: self.install_pyinstaller(True), row)
+        make_button(panel, "Clean build folder", lambda: self.clean_folder("build"), row)
+        make_button(panel, "Clean dist folder", lambda: self.clean_folder("dist"), row)
+        make_button(panel, "Open output folder", self.open_output, row)
         sizer.Add(row, 0, wx.EXPAND)
 
     def first_show(self):
@@ -129,7 +129,7 @@ class ExeBuilderPage(BasePage):
         return self.cwd.GetValue().strip() or settings.get("last_project_dir", "")
 
     def pick_script(self):
-        path = open_file_dialog(self, "Python dosyasını seçin", "Python dosyaları|*.py;*.pyw|Tüm dosyalar|*.*", self.start_dir())
+        path = open_file_dialog(self, "Choose the Python file", "Python files|*.py;*.pyw|All files|*.*", self.start_dir())
         if path:
             self.script.SetValue(path)
             if not self.name.GetValue().strip():
@@ -139,27 +139,27 @@ class ExeBuilderPage(BasePage):
             settings.set("last_project_dir", str(Path(path).parent))
 
     def pick_icon(self):
-        path = open_file_dialog(self, "İkon dosyasını seçin", "İkon|*.ico|Tüm dosyalar|*.*", self.start_dir())
+        path = open_file_dialog(self, "Choose the icon file", "Icon|*.ico|All files|*.*", self.start_dir())
         if path:
             self.icon.SetValue(path)
 
     def pick_dist(self):
-        path = choose_directory(self, "Çıktı klasörünü seçin", self.start_dir())
+        path = choose_directory(self, "Choose the output folder", self.start_dir())
         if path:
             self.dist.SetValue(path)
 
     def pick_cwd(self):
-        path = choose_directory(self, "Çalışma klasörünü seçin", self.start_dir())
+        path = choose_directory(self, "Choose the working folder", self.start_dir())
         if path:
             self.cwd.SetValue(path)
 
     def pick_spec(self):
-        path = open_file_dialog(self, ".spec dosyasını seçin", "Spec dosyası|*.spec|Tüm dosyalar|*.*", self.start_dir())
+        path = open_file_dialog(self, "Choose the .spec file", "Spec file|*.spec|All files|*.*", self.start_dir())
         if path:
             self.spec.SetValue(path)
 
     def pick_upx(self):
-        path = choose_directory(self, "UPX klasörünü seçin", self.start_dir())
+        path = choose_directory(self, "Choose the UPX folder", self.start_dir())
         if path:
             self.upx_dir.SetValue(path)
 
@@ -169,16 +169,16 @@ class ExeBuilderPage(BasePage):
         self.data.SetValue((current + "\n" if current else "") + line)
 
     def add_file(self):
-        path = open_file_dialog(self, "Eklenecek dosyayı seçin", "Tüm dosyalar|*.*", self.start_dir())
+        path = open_file_dialog(self, "Choose the file to add", "All files|*.*", self.start_dir())
         if path:
             self.append_data(path)
-            self.say("Dosya eklendi.")
+            self.say("File added.")
 
     def add_folder(self):
-        path = choose_directory(self, "Eklenecek klasörü seçin", self.start_dir())
+        path = choose_directory(self, "Choose the folder to add", self.start_dir())
         if path:
             self.append_data(path)
-            self.say("Klasör eklendi.")
+            self.say("Folder added.")
 
     def refresh_profiles(self, select=""):
         names = sorted(settings.get("profiles", {}))
@@ -190,31 +190,31 @@ class ExeBuilderPage(BasePage):
         name = self.profiles.GetStringSelection()
         data = settings.get("profiles", {}).get(name)
         if not data:
-            show_info(self, "Yüklenecek profil yok.")
+            show_info(self, "There is no profile to load.")
             return
         self.apply(pi.BuildOptions.from_dict(data))
-        self.say("%s profili yüklendi." % name)
+        self.say("Profile %s loaded." % name)
 
     def save_profile(self):
-        name = ask_text(self, "Profil adı:", "Profili kaydet", self.profiles.GetStringSelection())
+        name = ask_text(self, "Profile name:", "Save profile", self.profiles.GetStringSelection())
         if not name:
             return
         profiles = settings.get("profiles", {})
         profiles[name] = self.collect().to_dict()
         settings.set("profiles", profiles)
         self.refresh_profiles(name)
-        self.say("%s profili kaydedildi." % name)
+        self.say("Profile %s saved." % name)
 
     def delete_profile(self):
         name = self.profiles.GetStringSelection()
         if not name:
             return
-        if confirm(self, "%s profili silinsin mi?" % name, "Profili sil"):
+        if confirm(self, "Delete profile %s?" % name, "Delete profile"):
             profiles = settings.get("profiles", {})
             profiles.pop(name, None)
             settings.set("profiles", profiles)
             self.refresh_profiles()
-            self.say("Profil silindi.")
+            self.say("Profile deleted.")
 
     def prepared(self):
         python = self.python()
@@ -231,8 +231,8 @@ class ExeBuilderPage(BasePage):
         ready = self.prepared()
         if ready:
             python, options, args = ready
-            text = subprocess.list2cmdline(args) + "\n\nÇalışma klasörü: " + pi.default_cwd(options)
-            show_text(self, "Derleme komutu", text)
+            text = subprocess.list2cmdline(args) + "\n\nWorking folder: " + pi.default_cwd(options)
+            show_text(self, "Build command", text)
 
     def start_build(self):
         ready = self.prepared()
@@ -240,9 +240,9 @@ class ExeBuilderPage(BasePage):
             return
         python, options, args = ready
         if self.current is not None and self.current.running:
-            show_info(self, "Devam eden bir derleme var. Önce iptal edin.")
+            show_info(self, "A build is already in progress. Cancel it first.")
             return
-        self.say("PyInstaller denetleniyor.")
+        self.say("Checking PyInstaller.")
         run_bg(lambda: pi.pyinstaller_version(python),
                lambda version: self.checked(version, python, options, args), self.fail)
 
@@ -250,30 +250,30 @@ class ExeBuilderPage(BasePage):
         if version:
             self.launch(options, args)
             return
-        if confirm(self, "Bu yorumlayıcıda PyInstaller kurulu değil. Şimdi kurulsun mu?", "PyInstaller", True):
-            self.run_task("PyInstaller kur", pm.install_args(python, ["pyinstaller"]), explain="pip",
+        if confirm(self, "PyInstaller is not installed in this interpreter. Install it now?", "PyInstaller", True):
+            self.run_task("Install PyInstaller", pm.install_args(python, ["pyinstaller"]), explain="pip",
                           after=lambda task: self.launch(options, args) if task.returncode == 0 else None,
                           output=self.output)
 
     def launch(self, options, args):
         settings.set("last_build", options.to_dict())
-        title = "EXE oluştur: " + (options.name or Path(options.script or options.spec_file).stem)
+        title = "Build EXE: " + (options.name or Path(options.script or options.spec_file).stem)
         self.current = self.run_task(title, args, cwd=pi.default_cwd(options), explain="pyinstaller",
                                      after=lambda task: self.built(task, options), output=self.output)
 
     def built(self, task, options):
         if task.returncode == 0:
-            self.say("Çıktı konumu: " + pi.output_path(options))
+            self.say("Output location: " + pi.output_path(options))
 
     def cancel_build(self):
         if self.current is not None and self.ctx.manager.cancel(self.current):
             return
-        show_info(self, "İptal edilecek bir derleme yok.")
+        show_info(self, "There is no build to cancel.")
 
     def install_pyinstaller(self, upgrade):
         python = self.python()
         if python:
-            title = "PyInstaller güncelle" if upgrade else "PyInstaller kur"
+            title = "Update PyInstaller" if upgrade else "Install PyInstaller"
             self.run_task(title, pm.install_args(python, ["pyinstaller"], upgrade=upgrade), explain="pip", output=self.output)
 
     def folder_for(self, kind):
@@ -286,17 +286,17 @@ class ExeBuilderPage(BasePage):
     def clean_folder(self, kind):
         target = self.folder_for(kind)
         if not target.is_dir():
-            show_info(self, "%s klasörü bulunamadı: %s" % (kind, target))
+            show_info(self, "The %s folder was not found: %s" % (kind, target))
             return
-        if not confirm(self, "Şu klasör ve içindekiler kalıcı olarak silinecek:\n%s\nDevam edilsin mi?" % target, "Klasörü temizle"):
+        if not confirm(self, "This folder and its contents will be permanently deleted:\n%s\nContinue?" % target, "Clean folder"):
             return
-        run_bg(lambda: pi.remove_dir(target), lambda _: self.say("%s klasörü silindi." % kind), self.fail)
+        run_bg(lambda: pi.remove_dir(target), lambda _: self.say("The %s folder was deleted." % kind), self.fail)
 
     def open_output(self):
         options = self.collect()
         target = Path(options.dist_dir) if options.dist_dir else Path(pi.default_cwd(options)) / "dist"
         if not target.is_dir():
-            show_info(self, "Çıktı klasörü henüz yok.")
+            show_info(self, "The output folder does not exist yet.")
             return
         if hasattr(os, "startfile"):
             os.startfile(str(target))

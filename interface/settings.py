@@ -6,19 +6,19 @@ from interface.base import (BasePage, add_labeled, add_path_row, choose_director
 
 
 class SettingsPage(BasePage):
-    title = "Ayarlar"
+    title = "Settings"
 
     def build(self):
         root = wx.BoxSizer(wx.VERTICAL)
-        self.book = wx.Notebook(self, name="Ayar grupları")
+        self.book = wx.Notebook(self, name="Setting groups")
         self.build_speech()
         self.build_history()
         self.build_exe()
         self.build_general()
         root.Add(self.book, 1, wx.EXPAND | wx.ALL, 4)
         row = wx.BoxSizer(wx.HORIZONTAL)
-        make_button(self, "Ayarları kaydet", self.save, row)
-        make_button(self, "Varsayılanlara dön", self.reset, row)
+        make_button(self, "Save settings", self.save, row)
+        make_button(self, "Reset to defaults", self.reset, row)
         root.Add(row, 0)
         self.SetSizer(root)
         self.first_focus = self.book
@@ -34,33 +34,33 @@ class SettingsPage(BasePage):
         return add_labeled(panel, sizer, label, lambda p: wx.SpinCtrl(p, min=low, max=high, initial=low))
 
     def build_speech(self):
-        panel, sizer = self.make_tab("Ekran okuyucu")
-        self.speech_on = make_check(panel, "Konuşma duyurularını aç", sizer)
-        self.speech_results = make_check(panel, "İşlem sonuçlarını duyur", sizer)
-        self.speech_errors = make_check(panel, "Hataları duyur", sizer)
-        self.speech_progress = make_check(panel, "Başlangıcı ve uzun işlemlerin ilerlemesini duyur", sizer)
-        self.speech_interval = self.spin(panel, sizer, "İlerleme duyuru aralığı, saniye", 5, 3600)
-        make_button(panel, "Konuşmayı dene", self.test_speech, sizer)
+        panel, sizer = self.make_tab("Screen reader")
+        self.speech_on = make_check(panel, "Enable speech announcements", sizer)
+        self.speech_results = make_check(panel, "Announce task results", sizer)
+        self.speech_errors = make_check(panel, "Announce errors", sizer)
+        self.speech_progress = make_check(panel, "Announce task start and progress of long tasks", sizer)
+        self.speech_interval = self.spin(panel, sizer, "Progress announcement interval, seconds", 5, 3600)
+        make_button(panel, "Test speech", self.test_speech, sizer)
 
     def build_history(self):
-        panel, sizer = self.make_tab("İşlem geçmişi")
-        self.history_on = make_check(panel, "İşlem geçmişini kaydet", sizer)
-        self.history_output = make_check(panel, "İşlem çıktılarını da kaydet", sizer)
-        self.history_max = self.spin(panel, sizer, "Saklanacak en fazla kayıt sayısı", 10, 5000)
+        panel, sizer = self.make_tab("Task history")
+        self.history_on = make_check(panel, "Save task history", sizer)
+        self.history_output = make_check(panel, "Also save task output", sizer)
+        self.history_max = self.spin(panel, sizer, "Maximum number of records to keep", 10, 5000)
 
     def build_exe(self):
-        panel, sizer = self.make_tab("EXE varsayılanları")
-        self.exe_onefile = make_check(panel, "Varsayılan olarak tek dosya oluştur", sizer)
-        self.exe_windowed = make_check(panel, "Varsayılan olarak konsol penceresini gizle", sizer)
-        self.exe_upx = make_check(panel, "Varsayılan olarak UPX kullan", sizer)
-        self.exe_clean = make_check(panel, "Varsayılan olarak önbelleği temizle", sizer)
-        self.exe_output = add_path_row(panel, sizer, "Varsayılan çıktı klasörü", "Çıktı klasörünü seç", self.pick_output)
+        panel, sizer = self.make_tab("EXE defaults")
+        self.exe_onefile = make_check(panel, "Create a single file by default", sizer)
+        self.exe_windowed = make_check(panel, "Hide the console window by default", sizer)
+        self.exe_upx = make_check(panel, "Use UPX by default", sizer)
+        self.exe_clean = make_check(panel, "Clear the cache by default", sizer)
+        self.exe_output = add_path_row(panel, sizer, "Default output folder", "Choose output folder", self.pick_output)
 
     def build_general(self):
-        panel, sizer = self.make_tab("Genel")
-        self.confirm_exit = make_check(panel, "Çıkarken onay iste", sizer)
-        self.unused_days = self.spin(panel, sizer, "Sanal ortam kaç gün kullanılmazsa kullanılmayan sayılsın", 1, 3650)
-        self.env_root = add_path_row(panel, sizer, "Sanal ortamların varsayılan klasörü", "Ortam klasörünü seç", self.pick_env_root)
+        panel, sizer = self.make_tab("General")
+        self.confirm_exit = make_check(panel, "Ask for confirmation on exit", sizer)
+        self.unused_days = self.spin(panel, sizer, "Number of days without use before a virtual environment counts as unused", 1, 3650)
+        self.env_root = add_path_row(panel, sizer, "Default folder for virtual environments", "Choose environment folder", self.pick_env_root)
 
     def first_show(self):
         self.load()
@@ -69,12 +69,12 @@ class SettingsPage(BasePage):
         self.load()
 
     def pick_output(self):
-        path = choose_directory(self, "Çıktı klasörünü seçin", self.exe_output.GetValue())
+        path = choose_directory(self, "Choose the output folder", self.exe_output.GetValue())
         if path:
             self.exe_output.SetValue(path)
 
     def pick_env_root(self):
-        path = choose_directory(self, "Ortam klasörünü seçin", self.env_root.GetValue())
+        path = choose_directory(self, "Choose the environment folder", self.env_root.GetValue())
         if path:
             self.env_root.SetValue(path)
 
@@ -116,17 +116,17 @@ class SettingsPage(BasePage):
         put("cleanup.unused_days", self.unused_days.GetValue())
         put("env_root", self.env_root.GetValue().strip())
         settings.save()
-        self.say("Ayarlar kaydedildi.", True)
+        self.say("Settings saved.", True)
 
     def reset(self):
-        if confirm(self, "Tüm ayarlar varsayılana döndürülsün mü? Projeler, profiller ve kayıtlı komutlar da sıfırlanır.", "Varsayılanlara dön"):
+        if confirm(self, "Reset all settings to defaults? Projects, profiles and saved commands will also be reset.", "Reset to defaults"):
             settings.reset()
             self.load()
-            self.say("Ayarlar varsayılana döndürüldü.", True)
+            self.say("Settings were reset to defaults.", True)
 
     def test_speech(self):
         if not self.ctx.speech.available:
-            self.say("accessible_output2 kullanılamıyor.")
-            show_info(self, "accessible_output2 yüklenemedi. Program konuşma olmadan çalışmaya devam eder.")
+            self.say("accessible_output2 is unavailable.")
+            show_info(self, "accessible_output2 could not be loaded. The program will continue to work without speech.")
             return
-        self.ctx.speech.speak("Konuşma çalışıyor.", True, True)
+        self.ctx.speech.speak("Speech is working.", True, True)

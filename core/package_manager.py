@@ -27,7 +27,7 @@ def parse_specs(text):
     specs = text.replace(",\n", "\n").split()
     for spec in specs:
         if spec.startswith("-"):
-            raise PackageError("Geçersiz paket adı: %s" % spec)
+            raise PackageError("Invalid package name: %s" % spec)
     return specs
 
 
@@ -71,7 +71,7 @@ def list_installed(python):
     try:
         data = json.loads(result.out)
     except ValueError:
-        raise PackageError("Paket listesi okunamadı.")
+        raise PackageError("Could not read the package list.")
     return sorted(((p["name"], p["version"]) for p in data), key=lambda p: p[0].lower())
 
 
@@ -82,14 +82,14 @@ def list_outdated(python):
     try:
         data = json.loads(result.out)
     except ValueError:
-        raise PackageError("Güncelleme listesi okunamadı.")
+        raise PackageError("Could not read the update list.")
     return {normalize(p["name"]): p["latest_version"] for p in data}
 
 
 def show_text(python, name):
     result = run_capture(pip_args(python, "show", name), timeout=60)
     if not result.ok:
-        raise PackageError("%s paketi bulunamadı." % name)
+        raise PackageError("Package %s was not found." % name)
     return result.out.strip()
 
 
@@ -115,9 +115,9 @@ def pypi_lookup(name):
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return None
-        raise PackageError("PyPI hata kodu döndürdü: %d" % exc.code)
+        raise PackageError("PyPI returned an error code: %d" % exc.code)
     except (urllib.error.URLError, OSError, ValueError) as exc:
-        raise PackageError("PyPI sunucusuna ulaşılamadı: %s" % exc)
+        raise PackageError("Could not reach the PyPI server: %s" % exc)
     info = data.get("info", {})
     dated = []
     for version, files in data.get("releases", {}).items():

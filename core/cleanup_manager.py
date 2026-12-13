@@ -13,13 +13,13 @@ EXCLUDED = {".git", ".venv", "venv", ".hg", ".svn", "node_modules", "site-packag
 CACHE_DIRS = {".pytest_cache", ".mypy_cache", ".ruff_cache", ".ipynb_checkpoints"}
 
 KIND_LABELS = {
-    "pycache": "__pycache__ klasörü",
-    "pyc": "Derlenmiş dosya",
-    "build": "PyInstaller build klasörü",
-    "dist": "PyInstaller dist klasörü",
-    "cache": "Önbellek klasörü",
-    "temp": "Geçici klasör",
-    "venv": "Kullanılmayan sanal ortam",
+    "pycache": "__pycache__ folder",
+    "pyc": "Compiled file",
+    "build": "PyInstaller build folder",
+    "dist": "PyInstaller dist folder",
+    "cache": "Cache folder",
+    "temp": "Temporary folder",
+    "venv": "Unused virtual environment",
 }
 
 
@@ -188,7 +188,7 @@ def delete_items(items):
     for item in items:
         path = Path(item.path)
         if not valid_item(item):
-            failures.append((item.path, "Beklenmeyen öğe, atlandı."))
+            failures.append((item.path, "Unexpected item, skipped."))
             continue
         try:
             if item.kind == "venv":

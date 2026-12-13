@@ -12,8 +12,8 @@ class TextDialog(wx.Dialog):
         self.box = wx.TextCtrl(self, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.HSCROLL, name=title)
         root.Add(self.box, 1, wx.EXPAND | wx.ALL, 10)
         row = wx.BoxSizer(wx.HORIZONTAL)
-        copy_button = wx.Button(self, label="Panoya kopyala")
-        close_button = wx.Button(self, wx.ID_CANCEL, "Kapat")
+        copy_button = wx.Button(self, label="Copy to clipboard")
+        close_button = wx.Button(self, wx.ID_CANCEL, "Close")
         row.Add(copy_button, 0, wx.ALL, 6)
         row.Add(close_button, 0, wx.ALL, 6)
         root.Add(row, 0, wx.ALIGN_RIGHT)
@@ -32,7 +32,7 @@ def show_text(parent, title, text):
         dialog.Destroy()
 
 
-def confirm_list(parent, title, message, lines, ok_label="Sil"):
+def confirm_list(parent, title, message, lines, ok_label="Delete"):
     dialog = wx.Dialog(parent, title=title, size=(760, 540), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     root = wx.BoxSizer(wx.VERTICAL)
     box = wx.TextCtrl(dialog, value=message + "\n\n" + "\n".join(lines),
@@ -40,7 +40,7 @@ def confirm_list(parent, title, message, lines, ok_label="Sil"):
     root.Add(box, 1, wx.EXPAND | wx.ALL, 10)
     row = wx.BoxSizer(wx.HORIZONTAL)
     accept = wx.Button(dialog, wx.ID_OK, ok_label)
-    cancel = wx.Button(dialog, wx.ID_CANCEL, "Vazgeç")
+    cancel = wx.Button(dialog, wx.ID_CANCEL, "Cancel")
     row.Add(accept, 0, wx.ALL, 6)
     row.Add(cancel, 0, wx.ALL, 6)
     root.Add(row, 0, wx.ALIGN_RIGHT)
@@ -56,21 +56,21 @@ def confirm_list(parent, title, message, lines, ok_label="Sil"):
 
 class InterpreterDialog(wx.Dialog):
     def __init__(self, parent, ctx):
-        super().__init__(parent, title="Python yorumlayıcısı seç", size=(840, 480),
+        super().__init__(parent, title="Choose Python interpreter", size=(840, 480),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.ctx = ctx
         self.selected = ""
         self.items = []
         root = wx.BoxSizer(wx.VERTICAL)
-        root.Add(wx.StaticText(self, label="Bulunan yorumlayıcılar"), 0, wx.ALL, 8)
-        self.list = make_list(self, [("Sürüm", 90), ("Mimari", 80), ("Tür", 110), ("Yol", 500)],
-                              "Bulunan yorumlayıcılar", multi=False)
+        root.Add(wx.StaticText(self, label="Found interpreters"), 0, wx.ALL, 8)
+        self.list = make_list(self, [("Version", 90), ("Architecture", 80), ("Type", 110), ("Path", 500)],
+                              "Found interpreters", multi=False)
         root.Add(self.list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         row = wx.BoxSizer(wx.HORIZONTAL)
-        accept = wx.Button(self, wx.ID_OK, "Seç")
-        browse = wx.Button(self, label="Dosyadan ekle")
-        rescan = wx.Button(self, label="Yeniden tara")
-        cancel = wx.Button(self, wx.ID_CANCEL, "Vazgeç")
+        accept = wx.Button(self, wx.ID_OK, "Select")
+        browse = wx.Button(self, label="Add from file")
+        rescan = wx.Button(self, label="Rescan")
+        cancel = wx.Button(self, wx.ID_CANCEL, "Cancel")
         for button in (accept, browse, rescan, cancel):
             row.Add(button, 0, wx.ALL, 6)
         root.Add(row, 0, wx.ALIGN_RIGHT)
@@ -110,14 +110,14 @@ class InterpreterDialog(wx.Dialog):
         self.EndModal(wx.ID_OK)
 
     def on_browse(self, event):
-        path = open_file_dialog(self, "python.exe dosyasını seçin", "Python|python.exe;python3.exe|Tüm dosyalar|*.*")
+        path = open_file_dialog(self, "Choose the python.exe file", "Python|python.exe;python3.exe|All files|*.*")
         if not path:
             return
         run_bg(lambda: probe(path), self.added, self.failed)
 
     def added(self, info):
         if not info.available:
-            show_error(self, "Bu dosya çalıştırılamadı: " + info.error)
+            show_error(self, "This file could not be run: " + info.error)
             return
         if all(i.path != info.path for i in self.ctx.interpreters):
             self.ctx.interpreters.append(info)
@@ -127,5 +127,5 @@ class InterpreterDialog(wx.Dialog):
         show_error(self, str(exc))
 
     def on_rescan(self, event):
-        self.ctx.speech.speak("Yorumlayıcılar taranıyor.")
+        self.ctx.speech.speak("Scanning interpreters.")
         self.ctx.scan(done=self.fill)

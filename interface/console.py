@@ -8,37 +8,37 @@ from core.settings import settings
 from interface.base import (BasePage, TaskOutput, add_labeled, confirm, copy_text, fill_list,
                             make_button, make_list, selected_indexes, show_info)
 
-FILTERS = [("Tümü", None), ("Yalnızca çıktı", {"out"}), ("Yalnızca hatalar", {"err"})]
+FILTERS = [("All", None), ("Output only", {"out"}), ("Errors only", {"err"})]
 
 
 class ConsolePage(BasePage):
-    title = "Komut Merkezi"
+    title = "Command Center"
 
     def build(self):
         self.shown = []
         self.selected = None
         root = wx.BoxSizer(wx.VERTICAL)
-        columns = [("Sıra", 50), ("İşlem", 320), ("Durum", 110), ("Başlangıç", 90), ("Çıkış kodu", 90)]
-        self.list = add_labeled(self, root, "Bu oturumdaki işlemler", lambda p: make_list(p, columns, "İşlemler", multi=False), 1)
+        columns = [("No.", 50), ("Task", 320), ("Status", 110), ("Started", 90), ("Exit code", 90)]
+        self.list = add_labeled(self, root, "Tasks in this session", lambda p: make_list(p, columns, "Tasks", multi=False), 1)
         self.list.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda event: self.select())
-        self.filter = add_labeled(self, root, "Çıktı türü", lambda p: wx.Choice(p, choices=[f[0] for f in FILTERS]))
+        self.filter = add_labeled(self, root, "Output type", lambda p: wx.Choice(p, choices=[f[0] for f in FILTERS]))
         self.filter.SetSelection(0)
         self.filter.Bind(wx.EVT_CHOICE, lambda event: self.select())
-        self.output = add_labeled(self, root, "Seçili işlemin çıktısı", lambda p: TaskOutput(p, "Seçili işlemin çıktısı"), 2)
+        self.output = add_labeled(self, root, "Output of the selected task", lambda p: TaskOutput(p, "Output of the selected task"), 2)
         row = wx.WrapSizer(wx.HORIZONTAL)
-        make_button(self, "İşlemi iptal et", self.cancel, row)
-        make_button(self, "Çıktıyı panoya kopyala", self.copy, row)
-        make_button(self, "Bitenleri listeden temizle", self.clear_finished, row)
+        make_button(self, "Cancel task", self.cancel, row)
+        make_button(self, "Copy output to clipboard", self.copy, row)
+        make_button(self, "Clear finished tasks from the list", self.clear_finished, row)
         root.Add(row, 0, wx.EXPAND)
-        self.command = add_labeled(self, root, "Çalıştırılacak komut", lambda p: wx.TextCtrl(p))
+        self.command = add_labeled(self, root, "Command to run", lambda p: wx.TextCtrl(p))
         row2 = wx.WrapSizer(wx.HORIZONTAL)
-        make_button(self, "Komutu çalıştır", self.run_command, row2)
-        make_button(self, "Komutu kaydet", self.save_command, row2)
+        make_button(self, "Run command", self.run_command, row2)
+        make_button(self, "Save command", self.save_command, row2)
         root.Add(row2, 0, wx.EXPAND)
-        self.saved = add_labeled(self, root, "Kayıtlı komutlar", lambda p: wx.Choice(p))
+        self.saved = add_labeled(self, root, "Saved commands", lambda p: wx.Choice(p))
         row3 = wx.WrapSizer(wx.HORIZONTAL)
-        make_button(self, "Kayıtlı komutu çalıştır", self.run_saved, row3)
-        make_button(self, "Kayıtlı komutu sil", self.delete_saved, row3)
+        make_button(self, "Run saved command", self.run_saved, row3)
+        make_button(self, "Delete saved command", self.delete_saved, row3)
         root.Add(row3, 0, wx.EXPAND)
         self.SetSizer(root)
         self.first_focus = self.list
@@ -80,15 +80,15 @@ class ConsolePage(BasePage):
 
     def cancel(self):
         if self.selected is None or not self.ctx.manager.cancel(self.selected):
-            show_info(self, "İptal edilecek çalışan bir işlem seçili değil.")
+            show_info(self, "No running task is selected to cancel.")
 
     def copy(self):
         if self.selected is None:
-            show_info(self, "Önce bir işlem seçin.")
+            show_info(self, "Select a task first.")
             return
         streams = FILTERS[max(0, self.filter.GetSelection())][1]
         if copy_text(self.selected.output_text(streams)):
-            self.say("Çıktı panoya kopyalandı.")
+            self.say("Output copied to the clipboard.")
 
     def clear_finished(self):
         manager = self.ctx.manager
@@ -97,18 +97,18 @@ class ConsolePage(BasePage):
         self.selected = None
         self.output.Clear()
         self.refresh()
-        self.say("Biten işlemler listeden temizlendi.")
+        self.say("Finished tasks were cleared from the list.")
 
     def start(self, text):
         try:
             args = split_args(text)
         except ValueError:
-            show_info(self, "Komut çözümlenemedi. Tırnak işaretlerini kontrol edin.")
+            show_info(self, "The command could not be parsed. Check the quotation marks.")
             return
         if not args:
-            show_info(self, "Çalıştırılacak komutu yazın.")
+            show_info(self, "Enter the command to run.")
             return
-        self.ctx.manager.start("Komut: " + text, args)
+        self.ctx.manager.start("Command: " + text, args)
 
     def run_command(self):
         self.start(self.command.GetValue().strip())
@@ -122,25 +122,25 @@ class ConsolePage(BasePage):
     def save_command(self):
         text = self.command.GetValue().strip()
         if not text:
-            show_info(self, "Kaydedilecek komutu yazın.")
+            show_info(self, "Enter the command to save.")
             return
         items = settings.get("saved_commands", [])
         if text not in items:
             items.append(text)
             settings.set("saved_commands", items)
         self.fill_saved()
-        self.say("Komut kaydedildi.")
+        self.say("Command saved.")
 
     def run_saved(self):
         text = self.saved.GetStringSelection()
         if text:
             self.start(text)
         else:
-            show_info(self, "Kayıtlı komut yok.")
+            show_info(self, "There is no saved command.")
 
     def delete_saved(self):
         text = self.saved.GetStringSelection()
-        if text and confirm(self, "Kayıtlı komut silinsin mi?\n" + text, "Komutu sil"):
+        if text and confirm(self, "Delete the saved command?\n" + text, "Delete command"):
             settings.set("saved_commands", [c for c in settings.get("saved_commands", []) if c != text])
             self.fill_saved()
-            self.say("Kayıtlı komut silindi.")
+            self.say("Saved command deleted.")

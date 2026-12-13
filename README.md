@@ -1,24 +1,24 @@
 Python Manager
 
-Windows için Python yönetim merkezi. Python 3.11, wxPython ve accessible_output2 kullanır. NVDA ile kullanılmak üzere tasarlanmıştır.
+A Python management center for Windows. It uses Python 3.11, wxPython and accessible_output2. It is designed to be used with NVDA.
 
-Çalıştırma
+Running
 pip install -r requirements.txt
 python main.py
 
-EXE oluşturma
-build.bat dosyasına çift tıklayın. Tek dosya EXE için dist\PythonManager.exe oluşur. Klasör halinde derlemek için build.bat klasor yazın.
-Ayarlar, geçmiş ve hata günlüğü EXE dosyasının yanındaki data klasörüne yazılır. Klasör yazılamazsa %APPDATA%\PythonManager kullanılır.
+Building the EXE
+Double-click build.bat. A single-file EXE is created at dist\PythonManager.exe. To build as a folder instead, run build.bat folder.
+Settings, history and the error log are written to the data folder next to the EXE file. If that folder is not writable, %APPDATA%\PythonManager is used.
 
-Klavye
-Ctrl+1 ile Ctrl+9, Ctrl+0, Ctrl+Shift+1 ve Ctrl+Shift+2 bölümlere geçer. F6 bölüm listesi ile içerik arasında geçer. F5 yeniler. Ctrl+Y yorumlayıcı seçer. F1 tüm kısayolları gösterir.
+Keyboard
+Ctrl+1 through Ctrl+9, Ctrl+0, Ctrl+Shift+1 and Ctrl+Shift+2 switch between sections. F6 moves between the section list and the content. F5 refreshes. Ctrl+Y selects the interpreter. F1 shows all shortcuts.
 
-Yapı
-core: iş mantığı (süreç yönetimi, pip, venv, PyInstaller, temizlik, bağımlılık, proje)
-interface: wxPython sayfaları
-accessibility: ekran okuyucu konuşması
+Structure
+core: business logic (process management, pip, venv, PyInstaller, cleanup, dependencies, projects)
+interface: wxPython pages
+accessibility: screen reader speech
 
-Sınırlar
-PyPI araması tam paket adıyla yapılır, çünkü pip search kaldırılmıştır.
-Python sürümlerini kaldırma veya otomatik değiştirme yoktur; yalnızca etkin yorumlayıcı seçilir.
-Pip'te paket devre dışı bırakma yoktur; bunun yerine ortam bazlı yönetim kullanılır.
+Limitations
+PyPI search works by exact package name only, because pip search has been removed.
+There is no removal or automatic switching of Python versions; only the active interpreter is selected.
+There is no disabling of packages in pip; environment-based management is used instead.
